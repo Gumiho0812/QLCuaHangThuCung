@@ -14,7 +14,6 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
 {
     public class NhanVien_QLKhachHang_ViewModel : INotifyPropertyChanged
     {
-        // --- Danh sách hiển thị trên UI ---
         private ObservableCollection<KhachHang> _danhSachKhachHang;
         private ObservableCollection<KhachHang> _allKhachHangBackup; // Bộ đệm hỗ trợ Live Search nhanh
         private ObservableCollection<ThuCung> _danhSachThuCungCuaKhach;
@@ -64,8 +63,6 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
                     TenKHInput = _khachHangDuocChon.TenKH;
                     DienThoaiInput = _khachHangDuocChon.SDT;
                     DiaChiInput = _khachHangDuocChon.DC;
-
-                    // Cập nhật màu nền và Tên hạng lên Form Input dựa trên logic vừa tạo
                     MauNenThongTinInput = _khachHangDuocChon.HexMauHang;
                     HangKhachHangHienTai = _khachHangDuocChon.HangKhachHang;
 
@@ -74,7 +71,6 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
             }
         }
 
-        // --- Các thuộc tính Binding Form Ô Nhập (Input) ---
         private string _tenKHInput;
         private string _dienThoaiInput;
         private string _diaChiInput;
@@ -91,11 +87,11 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
             {
                 _keyWordTimKiem = value;
                 OnPropertyChanged();
-                ThucHienTimKiemKieuLive(); // Tìm kiếm thời gian thực gõ chữ nào lọc luôn chữ đó
+                ThucHienTimKiemKieuLive();
             }
         }
 
-        // --- Hệ thống Commands ---
+        // --- Commands ---
         public ICommand ThemKhachHangCommand { get; set; }
         public ICommand CapNhatKhachHangCommand { get; set; }
         public ICommand LamMoiFormCommand { get; set; }
@@ -115,13 +111,12 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
             LoadDanhSachKhachHang();
         }
 
-        // --- Tải danh sách khách hàng & Realtime tích hợp Scalar Function ---
         private void LoadDanhSachKhachHang()
         {
             try
             {
                 _allKhachHangBackup.Clear();
-                using (SqlConnection conn = DatabaseHelper.GetConnection()) // Dùng chung Helper với Admin
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
                     string query = "SELECT MaKH, TenKH, SDT, DC FROM KHACHHANG";
@@ -161,7 +156,6 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
             }
         }
 
-        // --- Live Search: Gõ SĐT hoặc Tên tự lọc trên bộ nhớ đệm cực mượt ---
         private void ThucHienTimKiemKieuLive()
         {
             if (string.IsNullOrWhiteSpace(KeyWordTimKiem))
@@ -180,7 +174,6 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
             }
         }
 
-        // --- Tải thông tin Boss & Hóa đơn cũ khi click chọn dòng ---
         private void LoadThongTinPhu(string maKH)
         {
             DanhSachThuCungCuaKhach.Clear();
@@ -188,7 +181,7 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
 
             try
             {
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
 
@@ -248,7 +241,7 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
 
             try
             {
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
                     string maNew = "";
@@ -265,26 +258,34 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
                             if (int.TryParse(soDuoiStr, out int soDuoiHienTai))
                             {
                                 int soDuoiMoi = soDuoiHienTai + 1;
-                                maNew = "KH" + soDuoiMoi.ToString("D3");
+                                maNew = "KH" + soDuoiMoi.ToString("D2");
                             }
                         }
+                    }
+
+                    string insertQuery = "INSERT INTO KHACHHANG (MaKH, TenKH, SDT, DC) VALUES (@MaKH, @TenKH, @SDT, @DC)";
+                    using (SqlCommand insertCmd = new SqlCommand(insertQuery, conn))
+                    {
+                        insertCmd.Parameters.AddWithValue("@MaKH", maNew);
+                        insertCmd.Parameters.AddWithValue("@TenKH", TenKHInput);
+                        insertCmd.Parameters.AddWithValue("@SDT", DienThoaiInput);
+                        insertCmd.Parameters.AddWithValue("@DC", string.IsNullOrEmpty(DiaChiInput) ? (object)DBNull.Value : DiaChiInput);
+                        insertCmd.ExecuteNonQuery();
                     }
 
                     MessageBox.Show("Thêm khách hàng thành công!", "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
                     LoadDanhSachKhachHang();
                     ThucHienXoaTrangForm();
-
                 }
             }
             catch (Exception ex) { MessageBox.Show("Lỗi thêm khách hàng: " + ex.Message); }
         }
 
-        // --- Cập nhật thông tin sửa đổi ---
         private void ThucHienCapNhatKhach()
         {
             try
             {
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
                     string updateQuery = "UPDATE KHACHHANG SET TenKH = @TenKH, SDT = @SDT, DC = @DC WHERE MaKH = @MaKH";
@@ -303,7 +304,6 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
             catch (Exception ex) { MessageBox.Show("Lỗi cập nhật khách hàng: " + ex.Message); }
         }
 
-        // --- Reset form trắng tinh ---
         private void ThucHienXoaTrangForm()
         {
             TenKHInput = "";

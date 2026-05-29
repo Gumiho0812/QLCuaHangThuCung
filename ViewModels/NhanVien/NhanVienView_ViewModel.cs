@@ -31,9 +31,6 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
         }
 
 
-        /// <summary>
-        /// Command xử lý chuyển đổi giữa các tab chức năng của nhân viên
-        /// </summary>
         [RelayCommand]
         private void SwitchView(string targetMenu)
         {
@@ -44,11 +41,11 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
             switch (targetMenu)
             {
                 case "BanHang":
-                    CurrentView = new NhanVien_BanHang_View(); // Thay bằng View bán hàng của ông
+                    CurrentView = new NhanVien_BanHang_View();
                     break;
 
                 case "KhachHang":
-                    CurrentView = new NhanVien_QLKhachHang_View(); // Thay bằng View khách hàng của ông
+                    CurrentView = new NhanVien_QLKhachHang_View();
                     break;
 
                 case "TraCuu":
@@ -57,9 +54,6 @@ namespace QLCuaHangThuCung.ViewModels.NhanViens
             }
         }
 
-        /// <summary>
-        /// Command xử lý đăng xuất an toàn
-        /// </summary>
         [RelayCommand]
         private void DangXuat(object parameter)
         {

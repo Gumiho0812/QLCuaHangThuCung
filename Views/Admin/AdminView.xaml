@@ -186,8 +186,8 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,5,0">
-                            <TextBlock Text="{Binding AdminHienTai.TenNV, FallbackValue='Đang Tải...'}" FontWeight="Bold" FontSize="13" Foreground="#1E293B" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock Text="{Binding AdminHienTai.MaCV, FallbackValue='Staff'}" FontSize="11" Foreground="#64748B"/>
+                            <TextBlock Text="{Binding TenAdmin}" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
+                            <TextBlock Text="{Binding MaCV}" FontSize="11" Foreground="#64748B"/>
                         </StackPanel>
 
                         <Button Grid.Column="2" 

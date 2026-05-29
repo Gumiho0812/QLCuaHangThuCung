@@ -135,7 +135,7 @@ namespace QLCuaHangThuCung.ViewModels.Admin
                 string checkQuery = "SELECT COUNT(*) FROM SANPHAM WHERE MaSP = @MaSP";
                 bool isExist = false;
 
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
                     using (SqlCommand checkCmd = new SqlCommand(checkQuery, conn))

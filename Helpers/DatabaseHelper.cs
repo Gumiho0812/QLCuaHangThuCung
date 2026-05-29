@@ -1,57 +1,149 @@
 ﻿using System;
 using System.Data;
+using System.IO;
+using System.Text.Json;
 using Microsoft.Data.SqlClient;
 
 namespace QLCuaHangThuCung.Helpers
 {
-    public static class DatabaseHelper
+    public class DatabaseHelper
     {
-        // CHÚ Ý: Thay đổi tên Server của của máy ở mục Data Source (Ví dụ: .\SQLEXPRESS hoặc HELLOBABY)
-        private static readonly string ConnectionString = @"Data Source=HELLOBABY\SQLLEARNING;Initial Catalog=QL_CuaHangThuCung;Integrated Security=True;TrustServerCertificate=True;";
+        private static string _connectionString;
 
-        public static DataTable ExecuteQuery(string query, SqlParameter[] parameters = null)
+        public static string ConnectionString
         {
-            DataTable dataTable = new DataTable();
-            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            get
             {
-                using (SqlCommand command = new SqlCommand(query, connection))
+                if (string.IsNullOrEmpty(_connectionString))
+                    _connectionString = GetConnection();
+                return _connectionString;
+            }
+            set => _connectionString = value;
+        }
+
+        private static string GetConnection()
+        {
+            try
+            {
+                string configPath = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "appsettings.json"
+                );
+
+                if (File.Exists(configPath))
                 {
-                    if (parameters != null)
+                    string jsonContent = File.ReadAllText(configPath);
+                    using (JsonDocument doc = JsonDocument.Parse(jsonContent))
                     {
-                        command.Parameters.AddRange(parameters);
-                    }
-                    using (SqlDataAdapter adapter = new SqlDataAdapter(command))
-                    {
-                        connection.Open();
-                        adapter.Fill(dataTable);
+                        var connString = doc.RootElement
+                            .GetProperty("ConnectionStrings")
+                            .GetProperty("AdminConnection")
+                            .GetString();
+
+                        if (!string.IsNullOrEmpty(connString))
+                            return connString;
                     }
                 }
             }
-            return dataTable;
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error reading appsettings.json: {ex.Message}");
+            }
+
+            return FallbackConnectionString();
         }
 
-        public static int ExecuteNonQuery(string query, SqlParameter[] parameters = null, bool isStoredProcedure = false)
+        private static string FallbackConnectionString()
         {
-            using (SqlConnection connection = new SqlConnection(ConnectionString))
+            return "Server=.\\SQLLEARNING;Database=QL_CuaHangThuCung;User Id=login_admin_ql;Password=Admin@QL2025!;Encrypt=false;TrustServerCertificate=True;";
+        }
+
+        public static DataTable ExecuteQuery(string query)
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString))
             {
-                using (SqlCommand command = new SqlCommand(query, connection))
+                SqlDataAdapter adapter = new SqlDataAdapter(query, conn);
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+                return dt;
+            }
+        }
+
+        public static int ExecuteNonQuery(string query, params SqlParameter[] parameters)
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, conn))
                 {
-                    if (isStoredProcedure)
-                    {
-                        command.CommandType = CommandType.StoredProcedure;
-                    }
                     if (parameters != null)
-                    {
-                        command.Parameters.AddRange(parameters);
-                    }
-                    connection.Open();
-                    return command.ExecuteNonQuery();
+                        cmd.Parameters.AddRange(parameters);
+                    return cmd.ExecuteNonQuery();
                 }
             }
         }
-        public static SqlConnection GetConnection()
+
+        public static object ExecuteScalar(string query, params SqlParameter[] parameters)
         {
-            return new SqlConnection(ConnectionString);
+            using (SqlConnection conn = new SqlConnection(ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(query, conn))
+                {
+                    if (parameters != null)
+                        cmd.Parameters.AddRange(parameters);
+                    return cmd.ExecuteScalar();
+                }
+            }
+        }
+
+        public static int ExecuteStoredProcedure(string procName, params SqlParameter[] parameters)
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString))
+            {
+                conn.Open();
+                using (SqlCommand cmd = new SqlCommand(procName, conn))
+                {
+                    cmd.CommandType = CommandType.StoredProcedure;
+                    if (parameters != null)
+                        cmd.Parameters.AddRange(parameters);
+                    return cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static DataTable ExecuteStoredProcedureTable(string procName, params SqlParameter[] parameters)
+        {
+            using (SqlConnection conn = new SqlConnection(ConnectionString))
+            {
+                SqlCommand cmd = new SqlCommand(procName, conn)
+                {
+                    CommandType = CommandType.StoredProcedure
+                };
+                if (parameters != null)
+                    cmd.Parameters.AddRange(parameters);
+
+                SqlDataAdapter adapter = new SqlDataAdapter(cmd);
+                DataTable dt = new DataTable();
+                adapter.Fill(dt);
+                return dt;
+            }
+        }
+
+        public static bool TestConnection()
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(ConnectionString))
+                {
+                    conn.Open();
+                    return true;
+                }
+            }
+            catch
+            {
+                return false;
+            }
         }
     }
 }

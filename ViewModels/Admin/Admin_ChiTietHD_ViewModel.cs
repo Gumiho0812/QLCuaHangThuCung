@@ -11,7 +11,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
 {
     public partial class Admin_ChiTietHD_ViewModel : ObservableObject
     {
-        // --- 1. THÔNG TIN CHUNG HÓA ĐƠN ---
         [ObservableProperty] private string _maHD;
         [ObservableProperty] private DateTime _ngayLap;
         [ObservableProperty] private string _tenKH;
@@ -19,12 +18,11 @@ namespace QLCuaHangThuCung.ViewModels.Admin
         [ObservableProperty] private string _maKM;
         [ObservableProperty] private decimal _tongTien;
 
-        // --- 2. DANH SÁCH HIỂN THỊ TRÊN CÁC TAB DATA GRID ---
         public ObservableCollection<CT_SanPham_HienThi> ChiTietSanPham { get; set; } = new();
         public ObservableCollection<CT_ThuCung_HienThi> ChiTietThuCung { get; set; } = new();
         public ObservableCollection<CT_DichVu_HienThi> ChiTietDichVu { get; set; } = new();
 
-        public Admin_ChiTietHD_ViewModel() 
+        public Admin_ChiTietHD_ViewModel()
         {
         }
 
@@ -34,14 +32,11 @@ namespace QLCuaHangThuCung.ViewModels.Admin
 
             this.MaHD = maHDTarget.Trim();
 
-            // Tải toàn bộ dữ liệu
             LoadThongTinChung();
             LoadTabSanPham();
             LoadTabThuCung();
             LoadTabDichVu();
         }
-
-        // --- 3. LOGIC TRUY VẤN DATABASE HỆ THỐNG ---
 
         private void LoadThongTinChung()
         {
@@ -56,19 +51,31 @@ namespace QLCuaHangThuCung.ViewModels.Admin
                     LEFT JOIN KHACHHANG kh ON hd.MaKH = kh.MaKH
                     WHERE RTRIM(hd.MaHD) = @MaHD";
 
-                SqlParameter[] parameters = { new SqlParameter("@MaHD", MaHD) };
-                DataTable dt = DatabaseHelper.ExecuteQuery(query, parameters);
-
-                if (dt != null && dt.Rows.Count > 0)
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
-                    DataRow row = dt.Rows[0];
-                    NgayLap = Convert.ToDateTime(row["NgayLap"]);
-                    TongTien = Convert.ToDecimal(row["TongTien"]);
-                    TenNV = row["TenNV"].ToString();
-                    TenKH = row["TenKH"].ToString();
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@MaHD", MaHD);
 
-                    var km = row["MaKM"].ToString();
-                    MaKM = string.IsNullOrEmpty(km) ? "Không áp dụng" : km;
+                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                        {
+                            DataTable dt = new DataTable();
+                            adapter.Fill(dt);
+
+                            if (dt.Rows.Count > 0)
+                            {
+                                DataRow row = dt.Rows[0];
+                                NgayLap = Convert.ToDateTime(row["NgayLap"]);
+                                TongTien = Convert.ToDecimal(row["TongTien"]);
+                                TenNV = row["TenNV"].ToString();
+                                TenKH = row["TenKH"].ToString();
+
+                                var km = row["MaKM"].ToString();
+                                MaKM = string.IsNullOrEmpty(km) ? "Không áp dụng" : km;
+                            }
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -88,20 +95,30 @@ namespace QLCuaHangThuCung.ViewModels.Admin
                     INNER JOIN SANPHAM sp ON ct.MaSP = sp.MaSP
                     WHERE ct.MaHD = @MaHD";
 
-                SqlParameter[] parameters = { new SqlParameter("@MaHD", MaHD) };
-                DataTable dt = DatabaseHelper.ExecuteQuery(query, parameters);
-
-                if (dt == null) return;
-
-                foreach (DataRow row in dt.Rows)
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
-                    ChiTietSanPham.Add(new CT_SanPham_HienThi
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        MaSP = row["MaSP"].ToString().Trim(),
-                        TenSP = row["TenSP"].ToString(),
-                        SoLuong = Convert.ToInt32(row["SoLuong"]),
-                        DonGia = Convert.ToDecimal(row["DonGia"])
-                    });
+                        cmd.Parameters.AddWithValue("@MaHD", MaHD);
+
+                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                        {
+                            DataTable dt = new DataTable();
+                            adapter.Fill(dt);
+
+                            foreach (DataRow row in dt.Rows)
+                            {
+                                ChiTietSanPham.Add(new CT_SanPham_HienThi
+                                {
+                                    MaSP = row["MaSP"].ToString().Trim(),
+                                    TenSP = row["TenSP"].ToString(),
+                                    SoLuong = Convert.ToInt32(row["SoLuong"]),
+                                    DonGia = Convert.ToDecimal(row["DonGia"])
+                                });
+                            }
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -121,22 +138,32 @@ namespace QLCuaHangThuCung.ViewModels.Admin
                     INNER JOIN THUCUNG tc ON ct.MaTC = tc.MaTC
                     WHERE ct.MaHD = @MaHD";
 
-                SqlParameter[] parameters = { new SqlParameter("@MaHD", MaHD) };
-                DataTable dt = DatabaseHelper.ExecuteQuery(query, parameters);
-
-                if (dt == null) return;
-
-                foreach (DataRow row in dt.Rows)
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
-                    ChiTietThuCung.Add(new CT_ThuCung_HienThi
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        MaTC = row["MaTC"].ToString().Trim(),
-                        TenTC = row["TenTC"].ToString(),
-                        GioiTinh = row["GioiTinh"] != DBNull.Value ? row["GioiTinh"].ToString() : "Không rõ",
-                        Tuoi = row["Tuoi"] != DBNull.Value ? row["Tuoi"].ToString() : "N/A",
-                        MauSac = row["MauSac"] != DBNull.Value ? row["MauSac"].ToString() : "",
-                        DonGia = Convert.ToDecimal(row["DonGia"])
-                    });
+                        cmd.Parameters.AddWithValue("@MaHD", MaHD);
+
+                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                        {
+                            DataTable dt = new DataTable();
+                            adapter.Fill(dt);
+
+                            foreach (DataRow row in dt.Rows)
+                            {
+                                ChiTietThuCung.Add(new CT_ThuCung_HienThi
+                                {
+                                    MaTC = row["MaTC"].ToString().Trim(),
+                                    TenTC = row["TenTC"].ToString(),
+                                    GioiTinh = row["GioiTinh"] != DBNull.Value ? row["GioiTinh"].ToString() : "Không rõ",
+                                    Tuoi = row["Tuoi"] != DBNull.Value ? row["Tuoi"].ToString() : "N/A",
+                                    MauSac = row["MauSac"] != DBNull.Value ? row["MauSac"].ToString() : "",
+                                    DonGia = Convert.ToDecimal(row["DonGia"])
+                                });
+                            }
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -156,20 +183,30 @@ namespace QLCuaHangThuCung.ViewModels.Admin
                     INNER JOIN DICHVU dv ON ct.MaDV = dv.MaDV
                     WHERE ct.MaHD = @MaHD";
 
-                SqlParameter[] parameters = { new SqlParameter("@MaHD", MaHD) };
-                DataTable dt = DatabaseHelper.ExecuteQuery(query, parameters);
-
-                if (dt == null) return;
-
-                foreach (DataRow row in dt.Rows)
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
-                    ChiTietDichVu.Add(new CT_DichVu_HienThi
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     {
-                        MaDV = row["MaDV"].ToString().Trim(),
-                        TenDV = row["TenDV"].ToString(),
-                        SoLuong = Convert.ToInt32(row["SoLuong"]),
-                        DonGia = Convert.ToDecimal(row["DonGia"])
-                    });
+                        cmd.Parameters.AddWithValue("@MaHD", MaHD);
+
+                        using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
+                        {
+                            DataTable dt = new DataTable();
+                            adapter.Fill(dt);
+
+                            foreach (DataRow row in dt.Rows)
+                            {
+                                ChiTietDichVu.Add(new CT_DichVu_HienThi
+                                {
+                                    MaDV = row["MaDV"].ToString().Trim(),
+                                    TenDV = row["TenDV"].ToString(),
+                                    SoLuong = Convert.ToInt32(row["SoLuong"]),
+                                    DonGia = Convert.ToDecimal(row["DonGia"])
+                                });
+                            }
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -179,7 +216,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
         }
     }
 
-    // --- 4. CÁC LỚP DTO---
     public class CT_SanPham_HienThi
     {
         public string MaSP { get; set; }
@@ -196,7 +232,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
         public string GioiTinh { get; set; }
         public string Tuoi { get; set; }
         public string MauSac { get; set; }
-
         public decimal DonGia { get; set; }
     }
 

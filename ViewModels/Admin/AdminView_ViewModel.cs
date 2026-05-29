@@ -4,13 +4,14 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
+using CommunityToolkit.Mvvm.ComponentModel;
 using QLCuaHangThuCung.Models;
 using QLCuaHangThuCung.Views.Admin;
 using QLCuaHangThuCung.Views.Sercurity;
 
 namespace QLCuaHangThuCung.ViewModels.Admin
 {
-    public class AdminView_ViewModel : INotifyPropertyChanged
+    public partial class AdminView_ViewModel : ObservableObject, INotifyPropertyChanged
     {
         private string _manHinhHienTai = "TongQuan";
         public string ManHinhHienTai
@@ -40,13 +41,13 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             set { _moTaManHinhHienTai = value; OnPropertyChanged(); }
         }
 
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(TenAdmin))]
+        [NotifyPropertyChangedFor(nameof(MaCV))]
         private NhanVien _adminHienTai;
-        public NhanVien AdminHienTai
-        {
-            get => _adminHienTai;
-            set { _adminHienTai = value; OnPropertyChanged(); }
-        }
 
+        public string TenAdmin => AdminHienTai?.TenNV ?? "Đỗ Thị Hoa";
+        public string MaCV => AdminHienTai?.MaCV ?? "Quản lý";
         private string _thoiGianHeThong;
         public string ThoiGianHeThong
         {
@@ -63,19 +64,11 @@ namespace QLCuaHangThuCung.ViewModels.Admin
         {
             CurrentView = new Admin_TQ_View();
 
-            // Dữ liệu mặc định ban đầu, sẽ được ghi đè bằng user thật khi đăng nhập từ Login_View thành công
-            AdminHienTai = new NhanVien
-            {
-                MaNV = "NV000",
-                TenNV = "Lỗi",
-                MaCV = "Super Admin"
-            };
 
             ThayDoiManHinhCommand = new RelayCommand<string>(ThucHienChuyenManHinh);
 
             XemHoSoCommand = new RelayCommand<object>((p) => MessageBox.Show("Chức năng xem thông tin cá nhân hiện đang được cập nhật!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information));
 
-            // Cập nhật logic xử lý Đăng xuất động thực tế
             DangXuatCommand = new RelayCommand<object>(ThucHienDangXuat);
 
             ThoiGianHeThong = DateTime.Now.ToString("dd/MM/yyyy - HH:mm:ss");
@@ -84,9 +77,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             timer.Start();
         }
 
-        /// <summary>
-        /// Logic xử lý chuyển đổi giao diện động, cập nhật text tiêu đề dựa trên Parameter truyền từ Button
-        /// </summary>
         public void ThucHienChuyenManHinh(string targetMenu)
         {
             if (string.IsNullOrEmpty(targetMenu)) return;
@@ -127,9 +117,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             }
         }
 
-        /// <summary>
-        /// Logic xử lý Đăng xuất: Hỏi xác nhận -> Đóng màn hình Admin hiện tại -> Mở lại Login
-        /// </summary>
         private void ThucHienDangXuat(object parameter)
         {
             MessageBoxResult result = MessageBox.Show("Bạn có chắc chắn muốn đăng xuất khỏi hệ thống Petime không?",
@@ -138,18 +125,15 @@ namespace QLCuaHangThuCung.ViewModels.Admin
                                                       MessageBoxImage.Question);
             if (result == MessageBoxResult.Yes)
             {
-                // Mở lại màn hình Đăng nhập (Login)
                 Login_View loginWin = new Login_View();
                 loginWin.Show();
 
-                // Lấy tham chiếu Window hiện hành truyền từ XAML để đóng nó lại
                 if (parameter is Window currentWindow)
                 {
                     currentWindow.Close();
                 }
                 else
                 {
-                    // Trường hợp Fallback nếu không truyền Parameter từ XAML
                     foreach (Window window in Application.Current.Windows)
                     {
                         if (window is AdminView)
@@ -168,10 +152,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
-
-    /// <summary>
-    /// Class bổ trợ tạo Command nhanh chóng
-    /// </summary>
     public class RelayCommand<T> : ICommand
     {
         private readonly Action<T> _execute;

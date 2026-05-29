@@ -23,7 +23,7 @@ namespace QLCuaHangThuCung.Views.Admin
         public AdminView()
         {
             InitializeComponent();
-            this.DataContext=new AdminView_ViewModel();
+            //this.DataContext=new AdminView_ViewModel();
         }
 
         protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)

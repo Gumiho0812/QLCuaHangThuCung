@@ -55,10 +55,9 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             {
                 _danhSachHoaDon.Clear();
 
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
-                    // SQL của bạn thực tế ĐÃ JOIN sẵn kh.TenKH và nv.TenNV rồi! Rất tốt!
                     string query = @"SELECT hd.MaHD, hd.NgayLap, hd.MaKH, kh.TenKH, hd.MaNV, nv.TenNV, hd.MaKM, hd.TongTien 
                                  FROM HOADON hd
                                  LEFT JOIN KHACHHANG kh ON hd.MaKH = kh.MaKH
@@ -70,7 +69,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
                         {
                             while (reader.Read())
                             {
-                                // Đổi sang khởi tạo đối tượng Wrapper
                                 HoaDonWrapper hd = new HoaDonWrapper();
 
                                 hd.MaHD = reader["MaHD"].ToString().Trim();
@@ -99,20 +97,14 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             }
         }
 
-        /// <summary>
-        /// TRUY VẤN CHI TIẾT (DYNAMIC POP-UP): Quét dữ liệu từ 3 bảng chi tiết dựa trên MaHD được chọn
-        /// </summary>
         private void MoPopupChiTietHoaDon()
         {
             if (HoaDonDuocChon == null) return;
 
             try
             {
-                // CHỈ LÀM ĐÚNG 2 DÒNG NÀY:
-                // 1. Tạo View và truyền Mã hóa đơn vào hàm khởi tạo của nó
-                Admin_ChiTietHD_View popup = new Admin_ChiTietHD_View(HoaDonDuocChon.MaHD);
 
-                // 2. Hiển thị cửa sổ lên
+                Admin_ChiTietHD_View popup = new Admin_ChiTietHD_View(HoaDonDuocChon.MaHD);
                 popup.ShowDialog();
             }
             catch (Exception ex)
@@ -139,7 +131,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
     }
     public class HoaDonWrapper
     {
-        // Giữ lại các thuộc tính cơ bản của Hóa Đơn
         public string MaHD { get; set; }
         public DateTime NgayLap { get; set; }
         public string MaKH { get; set; }

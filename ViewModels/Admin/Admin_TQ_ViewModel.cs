@@ -61,14 +61,14 @@ namespace QLCuaHangThuCung.ViewModels.Admin
         {
             try
             {
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
 
                     using (SqlCommand cmdProc = new SqlCommand("sp_KiemTraVaCanhBaoTonKho", conn))
                     {
                         cmdProc.CommandType = CommandType.StoredProcedure;
-                        cmdProc.ExecuteNonQuery(); // Kích hoạt chạy Cursor dưới DB để cập nhật dữ liệu tồn kho mới nhất
+                        cmdProc.ExecuteNonQuery();
                     }
 
                     string query = @"

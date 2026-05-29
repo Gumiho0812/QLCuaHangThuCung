@@ -87,16 +87,13 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             LoadDanhSachKhachHangTuDB();
         }
 
-        /// <summary>
-        /// 1. LẤY DỮ LIỆU GỐC: SELECT * FROM KHACHHANG
-        /// </summary>
         private void LoadDanhSachKhachHangTuDB()
         {
             try
             {
                 _danhSachKhachHang.Clear();
 
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
                     string query = "SELECT MaKH, TenKH, SDT, DC FROM KHACHHANG";
@@ -121,7 +118,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
 
                 ThucHienLocDuLieu();
 
-                // Chọn mặc định dòng đầu tiên trong bảng nếu có dữ liệu
                 if (DanhSachKhachHangFiltered.Count > 0)
                 {
                     KhachHangDuocChon = DanhSachKhachHangFiltered[0];
@@ -134,9 +130,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             }
         }
 
-        /// <summary>
-        /// 2. ĐỌC DỮ LIỆU LIVE QUA FUNCTION: Gọi trực tiếp hàm dbo.fn_DemSoHoaDonKhachHang(@MaKH)
-        /// </summary>
         private void CapNhatThongKeSQL_Realtime()
         {
             if (KhachHangDuocChon == null || string.IsNullOrEmpty(KhachHangDuocChon.MaKH))
@@ -148,10 +141,9 @@ namespace QLCuaHangThuCung.ViewModels.Admin
 
             try
             {
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
-                    // Thực thi chạy hàm Scalar Function trong DB của ông để đếm số hóa đơn thời gian thực
                     string query = "SELECT dbo.fn_DemSoHoaDonKhachHang(@MaKH)";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -163,23 +155,18 @@ namespace QLCuaHangThuCung.ViewModels.Admin
                     }
                 }
 
-                // Tính toán xếp hạng dựa trên kết quả thật lấy từ hàm SQL lên
                 if (SoHoaDonSQL >= 2) HangThanhVien = "🌟 Hạng Vàng (VIP)";
                 else if (SoHoaDonSQL == 1) HangThanhVien = "☘️ Thành Viên Bạc";
                 else HangThanhVien = "👤 Khách Mới / Vãng Lai";
             }
             catch (Exception ex)
             {
-                // Nếu lỗi kết nối hay sai tên hàm, app sẽ báo ngay thay vì chạy ngầm
                 System.Diagnostics.Debug.WriteLine("Lỗi chạy Scalar Function: " + ex.Message);
                 SoHoaDonSQL = 0;
                 HangThanhVien = "Lỗi SQL Function";
             }
         }
 
-        /// <summary>
-        /// 3. GHI DỮ LIỆU ĐỘNG: Thực thi câu lệnh UPDATE hoặc INSERT trực tiếp xuống Database
-        /// </summary>
         private void ThucHienGhiDuLieuXuongDB()
         {
             if (KhachHangDuocChon == null) return;
@@ -192,7 +179,7 @@ namespace QLCuaHangThuCung.ViewModels.Admin
 
             try
             {
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
 

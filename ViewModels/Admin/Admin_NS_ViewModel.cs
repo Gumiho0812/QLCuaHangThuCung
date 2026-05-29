@@ -63,16 +63,13 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             LoadDanhSachNhanVienTuDB();
         }
 
-        /// <summary>
-        /// ĐỌC REALTIME: Đã bổ sung SELECT đầy đủ các cột MaCH, GioiTinh, DC để tránh mất mát dữ liệu
-        /// </summary>
         private void LoadDanhSachNhanVienTuDB()
         {
             try
             {
                 _danhSachNhanVien.Clear();
 
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
                     string query = "SELECT MaNV, MaCH, TenNV, GioiTinh, MaCV, SDT, DC FROM NHANVIEN";
@@ -107,9 +104,6 @@ namespace QLCuaHangThuCung.ViewModels.Admin
             }
         }
 
-        /// <summary>
-        /// GHI DỮ LIỆU ĐỘNG: Thêm đầy đủ Parameter tránh lỗi lọt lưới NULL xuống DB
-        /// </summary>
         private void ThucHienGhiXuongDB()
         {
             if (NhanVienDuocChon == null) return;
@@ -131,7 +125,7 @@ namespace QLCuaHangThuCung.ViewModels.Admin
 
             try
             {
-                using (SqlConnection conn = DatabaseHelper.GetConnection())
+                using (SqlConnection conn = new SqlConnection(DatabaseHelper.ConnectionString))
                 {
                     conn.Open();
 
