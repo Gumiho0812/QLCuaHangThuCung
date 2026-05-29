@@ -1,0 +1,226 @@
+﻿<Window x:Class="QLCuaHangThuCung.Views.Admin.Admin_ChiTietHD_View"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:QLCuaHangThuCung.ViewModels.Admin"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        mc:Ignorable="d"
+        Title="Chi Tiết Hóa Đơn Bán Hàng" Height="680" Width="720" 
+        WindowStartupLocation="CenterScreen" Background="#F0FDF4">
+
+    <Window.DataContext>
+        <vm:Admin_ChiTietHD_ViewModel/>
+    </Window.DataContext>
+
+    <Grid Margin="15">
+        <Grid.Resources>
+            <Style TargetType="DataGrid">
+                <Setter Property="Background" Value="White"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="RowHeight" Value="46"/>
+                <Setter Property="FontSize" Value="13.5"/>
+                <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+                <Setter Property="HorizontalGridLinesBrush" Value="#F0FDF4"/>
+            </Style>
+
+            <Style x:Key="ModernHeaderStyle" TargetType="DataGridColumnHeader">
+                <Setter Property="Background" Value="#DCFCE7"/>
+                <Setter Property="Foreground" Value="#166534"/>
+                <Setter Property="FontWeight" Value="Black"/>
+                <Setter Property="Padding" Value="12,10"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="DataGridColumnHeader">
+                            <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="8">
+                                <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="CenterTextElementStyle" TargetType="TextBlock">
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="5,0,5,0"/>
+            </Style>
+
+            <Style TargetType="TabItem">
+                <Setter Property="Padding" Value="18,8"/>
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Margin" Value="0,0,8,0"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TabItem">
+                            <Border x:Name="Border" CornerRadius="18" Background="#E8F5E9" BorderBrush="Transparent" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter x:Name="ContentSite" ContentSource="Header" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Border" Property="Background" Value="#166534"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Border" Property="Background" Value="#C8E6C9"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" CornerRadius="18" Padding="20" Margin="0,0,0,15">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="25" ShadowDepth="4" Opacity="0.05" Color="#14532D"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <iconPacks:PackIconLucide Kind="Receipt" Width="20" Height="20" Foreground="#166534" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="CHI TIẾT HÓA ĐƠN" FontSize="18" FontWeight="Black" Foreground="#166534" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <Border Background="#DCFCE7" HorizontalAlignment="Left" CornerRadius="6" Padding="8,3" Margin="0,6,0,6">
+                        <TextBlock Text="{Binding MaHD, StringFormat='Mã số: \{0\}'}" FontSize="12" FontWeight="Bold" Foreground="#14532D"/>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <iconPacks:PackIconLucide Kind="Calendar" Width="14" Height="14" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding NgayLap, StringFormat='Lập ngày: \{0:dd/MM/yyyy HH:mm\}'}" FontSize="12.5" Foreground="#64748B" FontWeight="Medium" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <iconPacks:PackIconLucide Kind="User" Width="14" Height="14" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Khách hàng: " FontSize="13" Foreground="#64748B" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding TenKH}" FontSize="13" FontWeight="Bold" Foreground="#1E293B" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconLucide Kind="UserCheck" Width="14" Height="14" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Nhân viên: " FontSize="12.5" Foreground="#64748B" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding TenNV}" FontSize="12.5" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconLucide Kind="Package" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Sản Phẩm" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Background="White" Padding="15" CornerRadius="20" Margin="0,12,0,0">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="25" ShadowDepth="4" Opacity="0.04" Color="#14532D"/>
+                    </Border.Effect>
+                    <DataGrid ItemsSource="{Binding ChiTietSanPham}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã SP" Binding="{Binding MaSP}" Width="80" FontWeight="Bold" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Tên Sản Phẩm" Binding="{Binding TenSP}" Width="2*" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Số Lượng" Binding="{Binding SoLuong}" Width="90" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Đơn Giá" Binding="{Binding DonGia, StringFormat=\{0:N0\}}" Width="110" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Thành Tiền" Binding="{Binding ThanhTien, StringFormat=\{0:N0\}}" Width="120" FontWeight="Black" Foreground="#15803D" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconLucide Kind="PawPrint" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Thú Cưng" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Background="White" Padding="15" CornerRadius="20" Margin="0,12,0,0">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="25" ShadowDepth="4" Opacity="0.04" Color="#14532D"/>
+                    </Border.Effect>
+                    <DataGrid ItemsSource="{Binding ChiTietThuCung}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã TC" Binding="{Binding MaTC}" Width="80" FontWeight="Bold" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Tên Thú Cưng" Binding="{Binding TenTC}" Width="1.5*" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Giới Tính" Binding="{Binding GioiTinh}" Width="90" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Tuổi" Binding="{Binding Tuoi}" Width="70" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Màu Sắc" Binding="{Binding MauSac}" Width="1.2*" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Đơn Giá (VND)" Binding="{Binding DonGia, StringFormat=\{0:N0\}}" Width="130" FontWeight="Black" Foreground="#15803D" HeaderStyle="{StaticResource ModernHeaderStyle}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="Margin" Value="0,0,10,0"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+
+            <TabItem>
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconLucide Kind="Scissors" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBlock Text="Dịch Vụ" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </TabItem.Header>
+                <Border Background="White" Padding="15" CornerRadius="20" Margin="0,12,0,0">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="25" ShadowDepth="4" Opacity="0.04" Color="#14532D"/>
+                    </Border.Effect>
+                    <DataGrid ItemsSource="{Binding ChiTietDichVu}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã DV" Binding="{Binding MaDV}" Width="80" FontWeight="Bold" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Tên Dịch Vụ" Binding="{Binding TenDV}" Width="2*" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Số Lượng" Binding="{Binding SoLuong}" Width="90" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                            <DataGridTextColumn Header="Đơn Giá" Binding="{Binding DonGia, StringFormat=\{0:N0\}}" Width="130" FontWeight="Black" Foreground="#15803D" HeaderStyle="{StaticResource ModernHeaderStyle}" ElementStyle="{StaticResource CenterTextElementStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Row="2" Background="White" CornerRadius="18" Padding="18,15" Margin="0,15,0,0"
+                BorderBrush="#DCFCE7" BorderThickness="1.5">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.05" Color="#14532D"/>
+            </Border.Effect>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Orientation="Horizontal">
+                    <iconPacks:PackIconLucide Kind="Ticket" Width="15" Height="15" Foreground="#166534" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text="Voucher: " FontSize="13" Foreground="#64748B" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding MaKM, FallbackValue='Không áp dụng'}" FontSize="13" FontWeight="Bold" FontStyle="Italic" Foreground="#166534" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <TextBlock Text="TỔNG THANH TOÁN:" VerticalAlignment="Center" FontSize="13" FontWeight="Black" Foreground="#475569" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding TongTien, StringFormat='\{0:N0\} VND'}" VerticalAlignment="Center" FontSize="22" FontWeight="Black" Foreground="#166534"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

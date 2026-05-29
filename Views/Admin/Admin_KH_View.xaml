@@ -1,0 +1,262 @@
+﻿<UserControl x:Class="QLCuaHangThuCung.Views.Admin.Admin_KH_View"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:QLCuaHangThuCung.Views.Admin"
+             xmlns:viewmodels="clr-namespace:QLCuaHangThuCung.ViewModels.Admin"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="900"
+             Background="Transparent">
+
+    <UserControl.DataContext>
+        <viewmodels:Admin_KH_ViewModel/>
+    </UserControl.DataContext>
+
+    <UserControl.Resources>
+        <Style x:Key="RoundedInputStyle" TargetType="TextBox">
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#DDD6FE"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="InputBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10">
+                            <ScrollViewer x:Name="PART_ContentHost" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="#7C3AED"/>
+                                <Setter TargetName="InputBorder" Property="BorderThickness" Value="1.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RoundedButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="10">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ModernDataGridHeader" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#EDE9FE"/>
+            <Setter Property="Foreground" Value="#5B21B6"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="15">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5.5*"/>
+            <ColumnDefinition Width="4.5*"/>
+        </Grid.ColumnDefinitions>
+
+        <Grid Grid.Column="0" Margin="0,0,15,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Background="White" CornerRadius="12" Padding="15,8">
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.05" Color="#4C1D95"/>
+                    </Border.Effect>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <iconPacks:PackIconLucide Kind="Search" Width="15" Height="15" Foreground="#7C3AED" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBox Grid.Column="1" Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged}" 
+                                 Background="Transparent" BorderThickness="0" VerticalAlignment="Center" 
+                                 FontSize="13" Foreground="#1E293B"/>
+                    </Grid>
+                </Border>
+
+                <Button Command="{Binding ThemKhachHangCommand}" Style="{StaticResource RoundedButtonStyle}"
+                        Margin="325,0,0,0" Padding="15,0" Background="#7C3AED" Grid.ColumnSpan="2">
+                    <StackPanel Orientation="Horizontal">
+                        <iconPacks:PackIconLucide Kind="UserPlus" Width="15" Height="15" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Thêm Khách Hàng" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <Border Grid.Row="1" Background="White" CornerRadius="15" Padding="10">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.05" Color="#4C1D95"/>
+                </Border.Effect>
+                <DataGrid ItemsSource="{Binding DanhSachKhachHangFiltered}" 
+                          SelectedItem="{Binding KhachHangDuocChon}"
+                          AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
+                          SelectionMode="Single" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
+                          Background="Transparent" BorderThickness="0" RowHeight="45">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGrid">
+                            <Setter Property="Background" Value="White"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="GridLinesVisibility" Value="None"/>
+                            <Setter Property="RowBackground" Value="White"/>
+                            <Setter Property="AlternatingRowBackground" Value="#F8FAFC"/>
+                        </Style>
+                        <Style TargetType="DataGridRow">
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#F5F3FF"/>
+                                    <Setter Property="Foreground" Value="#6D28D9"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Mã KH" Binding="{Binding MaKH}" Width="70" FontWeight="Bold" HeaderStyle="{StaticResource ModernDataGridHeader}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="8,0,0,0"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Họ và Tên" Binding="{Binding TenKH}" Width="1.3*" HeaderStyle="{StaticResource ModernDataGridHeader}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="8,0,0,0"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Số Điện Thoại" Binding="{Binding SDT}" Width="1.1*" HeaderStyle="{StaticResource ModernDataGridHeader}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="8,0,0,0"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+
+                        <DataGridTextColumn Header="Địa Chỉ" Binding="{Binding DC}" Width="1.4*" HeaderStyle="{StaticResource ModernDataGridHeader}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center"/>
+                                    <Setter Property="Padding" Value="8,0,0,0"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Background="White" CornerRadius="15" Padding="20" Margin="0,0,0,15">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="15" ShadowDepth="2" Opacity="0.05" Color="#4C1D95"/>
+                </Border.Effect>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <iconPacks:PackIconLucide Kind="Contact" Width="18" Height="18" Foreground="#4C1D95" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="THÔNG TIN CHI TIẾT" FontSize="16" FontWeight="Black" Foreground="#4C1D95" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Mã khách hàng" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="5,0,0,4"/>
+                    <TextBox Text="{Binding KhachHangDuocChon.MaKH}" Style="{StaticResource RoundedInputStyle}" IsReadOnly="True" Background="#F3F4F6" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Họ tên khách hàng" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="5,0,0,4"/>
+                    <TextBox Text="{Binding KhachHangDuocChon.TenKH}" Style="{StaticResource RoundedInputStyle}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Số điện thoại" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="5,0,0,4"/>
+                    <TextBox Text="{Binding KhachHangDuocChon.SDT}" Style="{StaticResource RoundedInputStyle}" Margin="0,0,0,12"/>
+
+                    <TextBlock Text="Địa chỉ cư trú" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="5,0,0,4"/>
+                    <TextBox Text="{Binding KhachHangDuocChon.DC}" Style="{StaticResource RoundedInputStyle}" Margin="0,0,0,15" Height="50" TextWrapping="Wrap" AcceptsReturn="True"/>
+
+                    <Button Command="{Binding LuuThayDoiCommand}" Style="{StaticResource RoundedButtonStyle}" Background="#6D28D9">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconLucide Kind="Save" Width="16" Height="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Lưu Cập Nhật" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Background="#EDE9FE" BorderBrush="#C084FC" BorderThickness="1.5" CornerRadius="20" Padding="20">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.08" Color="#4C1D95"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconLucide Kind="Gem" Width="16" Height="16" Foreground="#5B21B6" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="HẠNG THÀNH VIÊN" FontSize="14" FontWeight="Black" Foreground="#5B21B6" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <TextBlock Text="Thống kê lịch sử mua sắm của khách hàng" FontSize="11" Foreground="#7C3AED" Opacity="0.8" Margin="0,4,0,0"/>
+                        <Border Height="1" Background="#C084FC" Margin="0,10,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="{Binding SoHoaDonSQL, FallbackValue='0'}" FontSize="54" FontWeight="Black" Foreground="#4C1D95" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Đơn hàng đã thanh toán" FontSize="12" FontWeight="Bold" Foreground="#6D28D9" HorizontalAlignment="Center" Margin="0,2,0,12"/>
+
+                        <Border Background="#7C3AED" CornerRadius="12" Padding="16,6" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding HangThanhVien, FallbackValue='Khách Vãng Lai'}" Foreground="White" FontSize="13" FontWeight="Bold"/>
+                        </Border>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="2" Text="* Hệ thống tự động nâng hạng VIP dựa trên tổng số hóa đơn tích lũy." 
+                               TextWrapping="Wrap" FontSize="11" FontStyle="Italic" Foreground="#7C3AED" Opacity="0.9" VerticalAlignment="Bottom"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
